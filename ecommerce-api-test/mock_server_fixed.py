@@ -123,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
 
             # 修复缺陷 3：满 500 减 50，门槛用 >=
             amount = round(product["price"] * quantity, 2)
-            if amount >= 500:
+            if amount >=500:
                 amount = round(amount - 50, 2)
 
             order_id = "ORD" + uuid.uuid4().hex[:10].upper()

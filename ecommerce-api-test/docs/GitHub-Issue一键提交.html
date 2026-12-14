@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub Issue 一键提交</title>
+<style>
+:root{--bg:#f7f9fc;--card:#fff;--ink:#1e293b;--sub:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669;--amber:#d97706;--red:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.7;padding:26px 16px 70px;font-size:14px}
+.wrap{max-width:900px;margin:0 auto}
+header{background:linear-gradient(135deg,#0f172a,#1d4ed8);color:#fff;border-radius:14px;padding:24px 28px;margin-bottom:18px}
+header h1{margin:0 0 8px;font-size:23px}
+header p{margin:0;opacity:.93;font-size:13.5px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 22px}
+.step{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:12.5px;color:var(--sub)}
+.step b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+.step.on{border-color:#bfdbfe;background:#eff6ff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.card.done{border-color:#a7f3d0;background:#f0fdf9}
+.head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.no{font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:2px 9px;border-radius:20px;margin-top:4px;white-space:nowrap}
+.head h2{font-size:15.5px;font-weight:600;line-height:1.5;flex:1}
+.meta{font-size:12px;color:var(--sub);margin:6px 0 12px}
+.meta code,.step code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:11.5px;color:#0f766e}
+.btns{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+button{font-family:inherit;font-size:13px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#f8fafc}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button.primary:hover{background:#1d4ed8}
+.chk{font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:5px;margin-left:auto;cursor:pointer}
+details{margin-top:12px}
+summary{cursor:pointer;font-size:12.5px;color:var(--blue);outline:none}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:9px;overflow:auto;font-size:12px;line-height:1.6;margin-top:9px;max-height:340px;white-space:pre-wrap;word-break:break-word}
+.tip{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--amber);border-radius:9px;padding:13px 17px;font-size:13px;margin:20px 0}
+.tip b{color:#92400e}
+.foot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-top:22px;font-size:13.5px}
+.foot h3{font-size:15px;margin-bottom:8px}
+.foot ol{margin:6px 0 0 20px;color:#334155}
+.foot li{margin:7px 0}
+kbd{background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px;font-family:Consolas,monospace}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:11px 20px;border-radius:9px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>3 个 Issue，走完整个缺陷生命周期</h1>
+    <p>仓库 chen-011/api-auto-test · 缺陷正文已按 8 字段写好，点按钮 → GitHub 页面打开 → <kbd>Ctrl</kbd>+<kbd>V</kbd> → 提交</p>
+  </header>
+
+  <div class="flow">
+    <div class="step on"><b>1 建单</b>本页三张卡片</div>
+    <div class="step"><b>2 修复</b>mock_server_fixed.py 里已修</div>
+    <div class="step"><b>3 回归</b>repro_defects.py 退出码 0</div>
+    <div class="step"><b>4 补评论 + 关闭</b>贴回归结果再关单</div>
+  </div>
+
+  <div class="tip">
+    <b>先看这一句：</b>页面打开后是空的属于正常 —— 正文在你剪贴板里，直接 <kbd>Ctrl</kbd>+<kbd>V</kbd> 就粘进说明框了。
+    浏览器如果弹「是否允许此网站打开弹窗」，允许即可。
+  </div>
+
+  <section class="card" id="card0">
+    <div class="head">
+      <span class="no">BUG-01</span>
+      <h2>[BUG] 库存 5 件的商品在 10 并发下成功下单 9~10 单，库存被扣成 -4 ~ -5</h2>
+    </div>
+    <div class="meta">源文件：<code>docs/issues/BUG-01-并发超卖.md</code></div>
+    <div class="btns">
+      <button class="primary" onclick="openIssue(0)">① 打开新建页并复制正文</button>
+      <button onclick="copyOnly(0)">② 只复制正文</button>
+      <button onclick="copyComment(0)">③ 复制验证评论</button>
+      <label class="chk"><input type="checkbox" id="ck0" onchange="mark(0)"> 已提交</label>
+    </div>
+    <details>
+      <summary>展开看正文</summary>
+      <pre id="pre0">## 1. 标题
+
+[BUG] 库存 5 件的商品在 10 并发下成功下单 9~10 单，库存被扣成 -4 ~ -5
+
+## 2. 环境
+
+| 项 | 值 |
+| --- | --- |
+| 被测版本 | `mock_server.py`（缺陷版） |
+| 服务地址 | http://127.0.0.1:18080 |
+| 操作系统 | Windows 11 (10.0.26300) |
+| Python | 3.13.2（项目 `.venv`） |
+| requests / pytest | 2.34.2 / 9.2.0 |
+
+## 3. 前置条件
+
+- 商品 2「无线鼠标」库存 5，单价 99 元
+- 账号 `test01 / 123456` 已登录，token 有效
+- 数据已重置（`POST /api/admin/reset`）
+
+## 4. 复现步骤
+
+1. 启动被测服务：`python mock_server.py`
+2. 登录拿 token：`POST /api/login`，body `{&quot;username&quot;:&quot;test01&quot;,&quot;password&quot;:&quot;123456&quot;}`
+3. 10 个线程同时提交：`POST /api/orders`，Header `Authorization: Bearer &lt;token&gt;`，body `{&quot;product_id&quot;:2,&quot;quantity&quot;:1}`
+4. 统计 10 个响应中 201 的个数，再 `GET /api/products` 查商品 2 的库存
+
+脚本化复现（已入库，无需装任何东西）：
+
+```bash
+python repro/repro_defects.py 01
+```
+
+## 5. 预期结果
+
+- 成功 5 单（201），其余 5 单返回 400 + `code: 40002`「库存不足」
+- 商品 2 剩余库存 0
+- 库存任何时刻都不应出现负数
+
+## 6. 实际结果
+
+连续执行 6 次，**6 次全部复现**：
+
+| 第几次 | 成功单数 | 剩余库存 |
+| --- | --- | --- |
+| 1 | 9 | -4 |
+| 2 | 10 | -5 |
+| 3 | 10 | -5 |
+| 4 | 10 | -5 |
+| 5 | 10 | -5 |
+| 6 | 10 | -5 |
+
+示例订单号：`ORDD85950001D`、`ORD8ABEBE55CE`、`ORD313FC30D12`
+
+`pytest` 用例 `test_order.py::test_concurrent_oversell` 同步报错：
+
+```
+AssertionError: 库存 5 件却成功下单 10 单，发生超卖
+assert 10 == 5
+```
+
+## 7. 严重程度
+
+- [x] 致命：资损 + 库存账实不符，卖出去的货发不出来
+
+## 8. 优先级
+
+- [x] P0 立即修
+
+## 附：定位线索
+
+根因在 `mock_server.py` 的下单处理 `_create_order()`：
+
+- 第 133 行 `if product[&quot;stock&quot;] &lt; quantity:` —— 先校验库存
+- 第 136 行 `time.sleep(0.05)` —— 主动让出 GIL，10 个请求全部挤进这 50ms
+- 第 139 行 `product[&quot;stock&quot;] -= quantity` —— 再扣库存
+
+「查」和「扣」不在同一个临界区，10 个请求几乎同时通过第 133 行的校验，各自扣一次，于是扣成负数。第 39 行虽然定义了 `ORDER_LOCK`，但全文没有一处使用。
+
+修复思路：把「二次校验 + 扣库存」放进同一个 `with ORDER_LOCK` 里（参考 `mock_server_fixed.py:113-122`）。
+
+回归验证方式：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 01
+# 期望输出：成功 5 单，剩余库存 0；退出码 0
+```</pre>
+    </details>
+    <details>
+      <summary>展开看验证评论（修复回归通过后贴这个再关单）</summary>
+      <pre>**修复验证**
+
+修复位置：`mock_server_fixed.py:113-122` —— 把「二次校验 + 扣库存」放进同一个 `with ORDER_LOCK` 临界区。
+
+回归命令与结果：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 01
+```
+
+&gt; 成功 5 单，剩余库存 0，退出码 0
+
+全量回归 `MOCK_VERSION=fixed pytest`：32 passed，本缺陷对应用例 `test_concurrent_oversell` 通过。验证通过，关闭。</pre>
+    </details>
+  </section>
+  <script type="text/plain" id="md0">## 1. 标题
+
+[BUG] 库存 5 件的商品在 10 并发下成功下单 9~10 单，库存被扣成 -4 ~ -5
+
+## 2. 环境
+
+| 项 | 值 |
+| --- | --- |
+| 被测版本 | `mock_server.py`（缺陷版） |
+| 服务地址 | http://127.0.0.1:18080 |
+| 操作系统 | Windows 11 (10.0.26300) |
+| Python | 3.13.2（项目 `.venv`） |
+| requests / pytest | 2.34.2 / 9.2.0 |
+
+## 3. 前置条件
+
+- 商品 2「无线鼠标」库存 5，单价 99 元
+- 账号 `test01 / 123456` 已登录，token 有效
+- 数据已重置（`POST /api/admin/reset`）
+
+## 4. 复现步骤
+
+1. 启动被测服务：`python mock_server.py`
+2. 登录拿 token：`POST /api/login`，body `{"username":"test01","password":"123456"}`
+3. 10 个线程同时提交：`POST /api/orders`，Header `Authorization: Bearer <token>`，body `{"product_id":2,"quantity":1}`
+4. 统计 10 个响应中 201 的个数，再 `GET /api/products` 查商品 2 的库存
+
+脚本化复现（已入库，无需装任何东西）：
+
+```bash
+python repro/repro_defects.py 01
+```
+
+## 5. 预期结果
+
+- 成功 5 单（201），其余 5 单返回 400 + `code: 40002`「库存不足」
+- 商品 2 剩余库存 0
+- 库存任何时刻都不应出现负数
+
+## 6. 实际结果
+
+连续执行 6 次，**6 次全部复现**：
+
+| 第几次 | 成功单数 | 剩余库存 |
+| --- | --- | --- |
+| 1 | 9 | -4 |
+| 2 | 10 | -5 |
+| 3 | 10 | -5 |
+| 4 | 10 | -5 |
+| 5 | 10 | -5 |
+| 6 | 10 | -5 |
+
+示例订单号：`ORDD85950001D`、`ORD8ABEBE55CE`、`ORD313FC30D12`
+
+`pytest` 用例 `test_order.py::test_concurrent_oversell` 同步报错：
+
+```
+AssertionError: 库存 5 件却成功下单 10 单，发生超卖
+assert 10 == 5
+```
+
+## 7. 严重程度
+
+- [x] 致命：资损 + 库存账实不符，卖出去的货发不出来
+
+## 8. 优先级
+
+- [x] P0 立即修
+
+## 附：定位线索
+
+根因在 `mock_server.py` 的下单处理 `_create_order()`：
+
+- 第 133 行 `if product["stock"] < quantity:` —— 先校验库存
+- 第 136 行 `time.sleep(0.05)` —— 主动让出 GIL，10 个请求全部挤进这 50ms
+- 第 139 行 `product["stock"] -= quantity` —— 再扣库存
+
+「查」和「扣」不在同一个临界区，10 个请求几乎同时通过第 133 行的校验，各自扣一次，于是扣成负数。第 39 行虽然定义了 `ORDER_LOCK`，但全文没有一处使用。
+
+修复思路：把「二次校验 + 扣库存」放进同一个 `with ORDER_LOCK` 里（参考 `mock_server_fixed.py:113-122`）。
+
+回归验证方式：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 01
+# 期望输出：成功 5 单，剩余库存 0；退出码 0
+```</script>
+  <script type="text/plain" id="cmt0">**修复验证**
+
+修复位置：`mock_server_fixed.py:113-122` —— 把「二次校验 + 扣库存」放进同一个 `with ORDER_LOCK` 临界区。
+
+回归命令与结果：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 01
+```
+
+> 成功 5 单，剩余库存 0，退出码 0
+
+全量回归 `MOCK_VERSION=fixed pytest`：32 passed，本缺陷对应用例 `test_concurrent_oversell` 通过。验证通过，关闭。</script>
+  <section class="card" id="card1">
+    <div class="head">
+      <span class="no">BUG-02</span>
+      <h2>[BUG] 订单金额正好 500.00 元时不参与「满 500 减 50」，实付多收 50 元</h2>
+    </div>
+    <div class="meta">源文件：<code>docs/issues/BUG-02-满减边界.md</code></div>
+    <div class="btns">
+      <button class="primary" onclick="openIssue(1)">① 打开新建页并复制正文</button>
+      <button onclick="copyOnly(1)">② 只复制正文</button>
+      <button onclick="copyComment(1)">③ 复制验证评论</button>
+      <label class="chk"><input type="checkbox" id="ck1" onchange="mark(1)"> 已提交</label>
+    </div>
+    <details>
+      <summary>展开看正文</summary>
+      <pre id="pre1">## 1. 标题
+
+[BUG] 订单金额正好 500.00 元时不参与「满 500 减 50」，实付多收 50 元
+
+## 2. 环境
+
+| 项 | 值 |
+| --- | --- |
+| 被测版本 | `mock_server.py`（缺陷版） |
+| 服务地址 | http://127.0.0.1:18080 |
+| 操作系统 | Windows 11 (10.0.26300) |
+| Python | 3.13.2（项目 `.venv`） |
+| requests / pytest | 2.34.2 / 9.2.0 |
+
+## 3. 前置条件
+
+- 商品 4「头戴耳机」单价 250 元，库存 20
+- 有效 token（`test01 / 123456`）
+- 促销规则：满 500 减 50（**含 500 本身**）
+
+## 4. 复现步骤
+
+1. 启动被测服务：`python mock_server.py`
+2. 登录拿 token
+3. 提交 `POST /api/orders`，body `{&quot;product_id&quot;:4,&quot;quantity&quot;:2}`（250 × 2 = 正好 500）
+4. 读响应里的 `data.amount`
+
+脚本化复现：
+
+```bash
+python repro/repro_defects.py 02
+```
+
+## 5. 预期结果
+
+- 订单金额 500.00 元已满足「满 500」门槛，应减 50
+- 应付 `450.0`
+
+## 6. 实际结果
+
+- 实际应付 `amount = 500.0`，**少减了 50 元**（订单号 `ORD1F35C449A2`）
+- 边界三点实测，只有「正好 500」这一点错：
+
+| 用例 | 金额 | 期望 | 实际 | 结果 |
+| --- | --- | --- | --- | --- |
+| 无线鼠标 99 × 5 | 495 | 495 | 495.0 | ✅ 通过 |
+| 头戴耳机 250 × 2 | 500 | 450 | 500.0 | ❌ **失败** |
+| 机械键盘 299 × 2 | 598 | 548 | 548.0 | ✅ 通过 |
+
+`pytest` 用例 `test_order.py::test_full_reduction_exact_500` 报错：
+
+```
+AssertionError: 正好 500 元应减 50 后为 450，实际 500.0
+assert 500.0 == 450.0
+```
+
+## 7. 严重程度
+
+- [x] 严重：用户实付金额高于规则约定，属资损类问题，易引发投诉与退款；但只影响「正好 500」这一个取值，不阻断主流程
+
+## 8. 优先级
+
+- [x] P1 本迭代必修
+
+## 附：定位线索
+
+`mock_server.py:143`：
+
+```python
+if amount &gt; 500:          # ← 差一错误（off-by-one），应为 &gt;=
+    amount = round(amount - 50, 2)
+```
+
+「满 500」的业务语义包含 500 本身，代码用 `&gt;` 把临界值排除在外了。这类缺陷用普通用例（买 495、买 598）都测不出来，只有边界值分析能抓到 —— 属于典型的「差一错误」。
+
+修复：改为 `if amount &gt;= 500:`（参考 `mock_server_fixed.py:126`）。
+
+回归验证：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 02
+# 期望：应付 450.0；退出码 0
+```</pre>
+    </details>
+    <details>
+      <summary>展开看验证评论（修复回归通过后贴这个再关单）</summary>
+      <pre>**修复验证**
+
+修复位置：`mock_server_fixed.py:126` —— `amount &gt; 500` 改为 `amount &gt;= 500`。
+
+回归命令与结果：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 02
+```
+
+&gt; 应付 450.0，退出码 0
+
+边界三点复测：495 → 495.0、500 → **450.0**、598 → 548.0，全部符合促销规则。全量回归 32 passed。验证通过，关闭。</pre>
+    </details>
+  </section>
+  <script type="text/plain" id="md1">## 1. 标题
+
+[BUG] 订单金额正好 500.00 元时不参与「满 500 减 50」，实付多收 50 元
+
+## 2. 环境
+
+| 项 | 值 |
+| --- | --- |
+| 被测版本 | `mock_server.py`（缺陷版） |
+| 服务地址 | http://127.0.0.1:18080 |
+| 操作系统 | Windows 11 (10.0.26300) |
+| Python | 3.13.2（项目 `.venv`） |
+| requests / pytest | 2.34.2 / 9.2.0 |
+
+## 3. 前置条件
+
+- 商品 4「头戴耳机」单价 250 元，库存 20
+- 有效 token（`test01 / 123456`）
+- 促销规则：满 500 减 50（**含 500 本身**）
+
+## 4. 复现步骤
+
+1. 启动被测服务：`python mock_server.py`
+2. 登录拿 token
+3. 提交 `POST /api/orders`，body `{"product_id":4,"quantity":2}`（250 × 2 = 正好 500）
+4. 读响应里的 `data.amount`
+
+脚本化复现：
+
+```bash
+python repro/repro_defects.py 02
+```
+
+## 5. 预期结果
+
+- 订单金额 500.00 元已满足「满 500」门槛，应减 50
+- 应付 `450.0`
+
+## 6. 实际结果
+
+- 实际应付 `amount = 500.0`，**少减了 50 元**（订单号 `ORD1F35C449A2`）
+- 边界三点实测，只有「正好 500」这一点错：
+
+| 用例 | 金额 | 期望 | 实际 | 结果 |
+| --- | --- | --- | --- | --- |
+| 无线鼠标 99 × 5 | 495 | 495 | 495.0 | ✅ 通过 |
+| 头戴耳机 250 × 2 | 500 | 450 | 500.0 | ❌ **失败** |
+| 机械键盘 299 × 2 | 598 | 548 | 548.0 | ✅ 通过 |
+
+`pytest` 用例 `test_order.py::test_full_reduction_exact_500` 报错：
+
+```
+AssertionError: 正好 500 元应减 50 后为 450，实际 500.0
+assert 500.0 == 450.0
+```
+
+## 7. 严重程度
+
+- [x] 严重：用户实付金额高于规则约定，属资损类问题，易引发投诉与退款；但只影响「正好 500」这一个取值，不阻断主流程
+
+## 8. 优先级
+
+- [x] P1 本迭代必修
+
+## 附：定位线索
+
+`mock_server.py:143`：
+
+```python
+if amount > 500:          # ← 差一错误（off-by-one），应为 >=
+    amount = round(amount - 50, 2)
+```
+
+「满 500」的业务语义包含 500 本身，代码用 `>` 把临界值排除在外了。这类缺陷用普通用例（买 495、买 598）都测不出来，只有边界值分析能抓到 —— 属于典型的「差一错误」。
+
+修复：改为 `if amount >= 500:`（参考 `mock_server_fixed.py:126`）。
+
+回归验证：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 02
+# 期望：应付 450.0；退出码 0
+```</script>
+  <script type="text/plain" id="cmt1">**修复验证**
+
+修复位置：`mock_server_fixed.py:126` —— `amount > 500` 改为 `amount >= 500`。
+
+回归命令与结果：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 02
+```
+
+> 应付 450.0，退出码 0
+
+边界三点复测：495 → 495.0、500 → **450.0**、598 → 548.0，全部符合促销规则。全量回归 32 passed。验证通过，关闭。</script>
+  <section class="card" id="card2">
+    <div class="head">
+      <span class="no">BUG-03</span>
+      <h2>[BUG] 同一 request_id 重复提交生成两笔订单，库存被扣两次</h2>
+    </div>
+    <div class="meta">源文件：<code>docs/issues/BUG-03-幂等缺失.md</code></div>
+    <div class="btns">
+      <button class="primary" onclick="openIssue(2)">① 打开新建页并复制正文</button>
+      <button onclick="copyOnly(2)">② 只复制正文</button>
+      <button onclick="copyComment(2)">③ 复制验证评论</button>
+      <label class="chk"><input type="checkbox" id="ck2" onchange="mark(2)"> 已提交</label>
+    </div>
+    <details>
+      <summary>展开看正文</summary>
+      <pre id="pre2">## 1. 标题
+
+[BUG] 同一 request_id 重复提交生成两笔订单，库存被扣两次
+
+## 2. 环境
+
+| 项 | 值 |
+| --- | --- |
+| 被测版本 | `mock_server.py`（缺陷版） |
+| 服务地址 | http://127.0.0.1:18080 |
+| 操作系统 | Windows 11 (10.0.26300) |
+| Python | 3.13.2（项目 `.venv`） |
+| requests / pytest | 2.34.2 / 9.2.0 |
+
+## 3. 前置条件
+
+- 商品 1「机械键盘」库存 10，单价 299 元
+- 有效 token（`test01 / 123456`）
+
+## 4. 复现步骤
+
+1. 启动被测服务：`python mock_server.py`
+2. 登录拿 token
+3. 用**同一个幂等键**连续提交两次：
+   `POST /api/orders`，body `{&quot;product_id&quot;:1,&quot;quantity&quot;:1,&quot;request_id&quot;:&quot;REQ_IDEMPOTENT_001&quot;}`
+4. 对比两次响应的 `data.order_id`，再 `GET /api/products` 查商品 1 库存
+
+脚本化复现：
+
+```bash
+python repro/repro_defects.py 03
+```
+
+## 5. 预期结果
+
+- 服务端应识别 `request_id` 重复，第二次直接返回**第一笔订单**（同一 `order_id`）
+- 库存只扣一次：10 → 9
+- 数据库里只应存在一笔订单（对应「用户只付一次钱」）
+
+## 6. 实际结果
+
+- 两次响应返回**两个不同的订单号**：`ORDBC1C6021A6` / `ORD21437E5C18`
+- 库存被扣两次：10 → **8**
+- 复现率：**10/10**（同进程内两次串行请求，必现，不依赖并发）
+
+`pytest` 用例 `test_order.py::test_idempotent_submit` 报错：
+
+```
+AssertionError: 同一请求生成了两笔订单：ORD33B9CFC92B / ORDB68EEAD523
+assert &#x27;ORD33B9CFC92B&#x27; == &#x27;ORDB68EEAD523&#x27;
+```
+
+## 7. 严重程度
+
+- [x] 严重：同一笔业务重复落单 → 用户被重复扣款 / 仓库重复发货，属资损类；但需要「客户端重试或用户手抖连点」才触发，非 100% 正常流程必经
+
+## 8. 优先级
+
+- [x] P1 本迭代必修
+
+## 附：定位线索
+
+`mock_server.py` 里 `request_id` **被读进来了，但全程没被用过**：
+
+- 第 123 行 `request_id = data.get(&quot;request_id&quot;)  # 幂等键` —— 读到了
+- 第 147 行 `order_id = &quot;ORD&quot; + uuid.uuid4()...` —— 每次无条件生成新订单号
+- 第 158 行 `ORDERS[order_id] = order` —— 直接落库
+
+全文件搜索 `request_id` 只有这两处，没有任何「查重 → 命中原单直接返回」的逻辑。接口文档声明了幂等键却不实现，等于把防重责任推给客户端。
+
+修复思路：维护 `REQUEST_CACHE = {request_id: order_id}`，命中即返回已有订单，且查重与落单必须在同一把锁内，否则并发重试照样能穿透（参考 `mock_server_fixed.py:114-115, 141-142`）。
+
+回归验证：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 03
+# 期望：两次返回同一 order_id，库存 9；退出码 0
+```</pre>
+    </details>
+    <details>
+      <summary>展开看验证评论（修复回归通过后贴这个再关单）</summary>
+      <pre>**修复验证**
+
+修复位置：`mock_server_fixed.py:114-115, 141-142` —— 用 `REQUEST_CACHE` 记录 `request_id → order_id`，命中直接返回原单；查重与落单放在同一把锁内，避免并发重试穿透。
+
+回归命令与结果：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 03
+```
+
+&gt; 两次请求返回同一 order_id，库存 10 → 9，退出码 0
+
+全量回归 32 passed，本缺陷对应用例 `test_idempotent_submit` 通过。验证通过，关闭。</pre>
+    </details>
+  </section>
+  <script type="text/plain" id="md2">## 1. 标题
+
+[BUG] 同一 request_id 重复提交生成两笔订单，库存被扣两次
+
+## 2. 环境
+
+| 项 | 值 |
+| --- | --- |
+| 被测版本 | `mock_server.py`（缺陷版） |
+| 服务地址 | http://127.0.0.1:18080 |
+| 操作系统 | Windows 11 (10.0.26300) |
+| Python | 3.13.2（项目 `.venv`） |
+| requests / pytest | 2.34.2 / 9.2.0 |
+
+## 3. 前置条件
+
+- 商品 1「机械键盘」库存 10，单价 299 元
+- 有效 token（`test01 / 123456`）
+
+## 4. 复现步骤
+
+1. 启动被测服务：`python mock_server.py`
+2. 登录拿 token
+3. 用**同一个幂等键**连续提交两次：
+   `POST /api/orders`，body `{"product_id":1,"quantity":1,"request_id":"REQ_IDEMPOTENT_001"}`
+4. 对比两次响应的 `data.order_id`，再 `GET /api/products` 查商品 1 库存
+
+脚本化复现：
+
+```bash
+python repro/repro_defects.py 03
+```
+
+## 5. 预期结果
+
+- 服务端应识别 `request_id` 重复，第二次直接返回**第一笔订单**（同一 `order_id`）
+- 库存只扣一次：10 → 9
+- 数据库里只应存在一笔订单（对应「用户只付一次钱」）
+
+## 6. 实际结果
+
+- 两次响应返回**两个不同的订单号**：`ORDBC1C6021A6` / `ORD21437E5C18`
+- 库存被扣两次：10 → **8**
+- 复现率：**10/10**（同进程内两次串行请求，必现，不依赖并发）
+
+`pytest` 用例 `test_order.py::test_idempotent_submit` 报错：
+
+```
+AssertionError: 同一请求生成了两笔订单：ORD33B9CFC92B / ORDB68EEAD523
+assert 'ORD33B9CFC92B' == 'ORDB68EEAD523'
+```
+
+## 7. 严重程度
+
+- [x] 严重：同一笔业务重复落单 → 用户被重复扣款 / 仓库重复发货，属资损类；但需要「客户端重试或用户手抖连点」才触发，非 100% 正常流程必经
+
+## 8. 优先级
+
+- [x] P1 本迭代必修
+
+## 附：定位线索
+
+`mock_server.py` 里 `request_id` **被读进来了，但全程没被用过**：
+
+- 第 123 行 `request_id = data.get("request_id")  # 幂等键` —— 读到了
+- 第 147 行 `order_id = "ORD" + uuid.uuid4()...` —— 每次无条件生成新订单号
+- 第 158 行 `ORDERS[order_id] = order` —— 直接落库
+
+全文件搜索 `request_id` 只有这两处，没有任何「查重 → 命中原单直接返回」的逻辑。接口文档声明了幂等键却不实现，等于把防重责任推给客户端。
+
+修复思路：维护 `REQUEST_CACHE = {request_id: order_id}`，命中即返回已有订单，且查重与落单必须在同一把锁内，否则并发重试照样能穿透（参考 `mock_server_fixed.py:114-115, 141-142`）。
+
+回归验证：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 03
+# 期望：两次返回同一 order_id，库存 9；退出码 0
+```</script>
+  <script type="text/plain" id="cmt2">**修复验证**
+
+修复位置：`mock_server_fixed.py:114-115, 141-142` —— 用 `REQUEST_CACHE` 记录 `request_id → order_id`，命中直接返回原单；查重与落单放在同一把锁内，避免并发重试穿透。
+
+回归命令与结果：
+
+```bash
+MOCK_VERSION=fixed python repro/repro_defects.py 03
+```
+
+> 两次请求返回同一 order_id，库存 10 → 9，退出码 0
+
+全量回归 32 passed，本缺陷对应用例 `test_idempotent_submit` 通过。验证通过，关闭。</script>
+
+  <div class="foot">
+    <h3>建完之后，把生命周期走完（这一步才值钱）</h3>
+    <ol>
+      <li>对每个 Issue 点 <b>Comment</b>，贴一条回归证据，例如：<br>
+        <code>MOCK_VERSION=fixed python repro/repro_defects.py 01</code> → 成功 5 单、库存 0、退出码 0，验证通过。</li>
+      <li>再点 <b>Close as completed</b> 关单。状态从 Open → Closed 的时间线，就是「缺陷闭环」的证据。</li>
+      <li>面试怎么讲：<br>
+        「我提的 3 个缺陷里，2 个是资损类（超卖、重复扣库存），1 个是差一错误。每个都写了可复现脚本和复现率，
+         修复后我用同一套脚本做回归，退出码 0 才关单。」</li>
+    </ol>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const REPO = "chen-011/api-auto-test";
+const TITLES = [
+  "[BUG] 库存 5 件的商品在 10 并发下成功下单 9~10 单，库存被扣成 -4 ~ -5",
+  "[BUG] 订单金额正好 500.00 元时不参与「满 500 减 50」，实付多收 50 元",
+  "[BUG] 同一 request_id 重复提交生成两笔订单，库存被扣两次"
+];
+
+function toast(msg, ms) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+
+function bodyOf(i) {
+  return document.getElementById('md' + i).textContent.trim();
+}
+
+function copySync(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  ta.setAttribute('readonly', '');
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  if (!ok && navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => toast('正文已复制到剪贴板')).catch(() => {});
+    return true;
+  }
+  return ok;
+}
+
+function openIssue(i) {
+  const ok = copySync(bodyOf(i));
+  window.open('https://github.com/' + REPO + '/issues/new?labels=bug&title=' + encodeURIComponent(TITLES[i]), '_blank');
+  toast(ok ? '已打开新建页，正文已复制 → 在说明框按 Ctrl+V' : '新建页已打开，请点「只复制正文」再粘贴', 4200);
+}
+
+function copyOnly(i) {
+  copySync(bodyOf(i)) ? toast('正文已复制 → 去 GitHub 说明框按 Ctrl+V') : toast('复制失败，请展开正文手动选中复制');
+}
+
+function copyComment(i) {
+  const text = document.getElementById('cmt' + i).textContent.trim();
+  copySync(text) ? toast('验证评论已复制 → 贴到 Issue 评论框再关单') : toast('复制失败，请展开评论手动选中复制');
+}
+
+function mark(i) {
+  const ck = document.getElementById('ck' + i);
+  document.getElementById('card' + i).classList.toggle('done', ck.checked);
+  try {
+    const s = JSON.parse(localStorage.getItem('issue_done_v1') || '{}');
+    s[i] = ck.checked;
+    localStorage.setItem('issue_done_v1', JSON.stringify(s));
+  } catch (e) {}
+}
+
+try {
+  const s = JSON.parse(localStorage.getItem('issue_done_v1') || '{}');
+  Object.keys(s).forEach(k => {
+    const ck = document.getElementById('ck' + k);
+    if (ck) { ck.checked = !!s[k]; mark(k); }
+  });
+} catch (e) {}
+</script>
+</body>
+</html>

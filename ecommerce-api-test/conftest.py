@@ -15,8 +15,12 @@ import time
 import pytest
 import requests
 
-# 通过环境变量切换被测版本：默认测「有缺陷版」，设为 fixed 则测「修复版」
-MOCK_MODULE = "mock_server_fixed" if os.environ.get("MOCK_VERSION") == "fixed" else "mock_server"
+# 通过环境变量切换被测版本（不设 = 缺陷版）：
+#   (空)     → mock_server         有缺陷版，4 failed
+#   fixed    → mock_server_fixed   修复版，32 passed
+#   nolock   → mock_server_nolock  实验版（只删掉锁），用于观察超卖复现
+_VERSION_MAP = {"fixed": "mock_server_fixed", "nolock": "mock_server_nolock"}
+MOCK_MODULE = _VERSION_MAP.get(os.environ.get("MOCK_VERSION", ""), "mock_server")
 _mock = importlib.import_module(MOCK_MODULE)
 PORT, HOST, run_server = _mock.PORT, _mock.HOST, _mock.run_server
 
@@ -53,6 +57,7 @@ def base_url():
 @pytest.fixture(scope="session")
 def token(base_url):
     """登录一次，拿到 token 给所有用例复用"""
+    print("\n>>> 登录了一次 <<<")
     r = requests.post(f"{base_url}/api/login",
                       json={"username": "test01", "password": "123456"}, timeout=5)
     assert r.status_code == 200, f"登录失败：{r.text}"
@@ -69,3 +74,19 @@ def clean_data(base_url):
 @pytest.fixture
 def auth_headers(token):
     return {"Authorization": f"Bearer {token}"}
+
+
+# 报告里只留这几项，其余环境变量一律丢掉
+_REPORT_METADATA_KEEP = {"Python", "Platform", "Packages", "Plugins", "Base URL", "CI"}
+
+
+def pytest_metadata(metadata):
+    """
+    收敛 pytest-html 报告里的环境信息。
+
+    默认会把本机环境变量整张表打进去（曾经把
+    JAVA_HOME=C:\\Users\\<用户名>\\Downloads\\... 写进了报告），
+    报告要提交到公开仓库，这种带用户名的路径不能留。
+    """
+    for key in [k for k in metadata if k not in _REPORT_METADATA_KEEP]:
+        metadata.pop(key, None)
