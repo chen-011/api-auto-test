@@ -1,11 +1,12 @@
 """
 电商订单服务 —— 修复版
-与 mock_server.py 的唯一区别是修掉了 3 个缺陷，用于演示"缺陷修复后回归全部通过"。
+与 mock_server.py 的唯一区别是修掉了 4 类缺陷，用于演示"缺陷修复后回归全部通过"。
 
 修复点：
   缺陷1+2 超卖 → 扣减放进锁内，并在锁内二次校验库存
   缺陷3 满减门槛 → > 500 改为 >= 500
   缺陷4 幂等 → 用 request_id 去重，重复请求直接返回已有订单
+  缺陷5 登录空请求体 → 先判 not username / not password，再比对密码
 """
 import json
 import threading
@@ -81,11 +82,14 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/login":
             data = self._body()
-            if USERS.get(data.get("username")) != data.get("password"):
+            # 修复缺陷 4（加用例时新发现）：空 body 时 username/password 都是 None，
+            # USERS.get(None) == None 让校验被绕过；这里先判空再比对
+            username, password = data.get("username"), data.get("password")
+            if not username or not password or USERS.get(username) != password:
                 return self._send(401, {"code": 40101, "msg": "用户名或密码错误"})
             token = uuid.uuid4().hex
-            TOKENS[token] = data["username"]
-            return self._send(200, {"code": 0, "data": {"token": token, "username": data["username"]}})
+            TOKENS[token] = username
+            return self._send(200, {"code": 0, "data": {"token": token, "username": username}})
         if path == "/api/orders":
             return self._create_order()
         if path == "/api/admin/reset":

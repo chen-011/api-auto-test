@@ -40,7 +40,7 @@ MOCK_VERSION=fixed python repro/repro_defects.py 01
 
 > 成功 5 单，剩余库存 0，退出码 0
 
-全量回归 `MOCK_VERSION=fixed pytest`：32 passed，本缺陷对应用例 `test_concurrent_oversell` 通过。验证通过，关闭。""",
+全量回归 `MOCK_VERSION=fixed pytest`：64 passed，本缺陷对应用例 `test_concurrent_oversell` 通过。验证通过，关闭。""",
     """**修复验证**
 
 修复位置：`mock_server_fixed.py:126` —— `amount > 500` 改为 `amount >= 500`。
@@ -53,7 +53,7 @@ MOCK_VERSION=fixed python repro/repro_defects.py 02
 
 > 应付 450.0，退出码 0
 
-边界三点复测：495 → 495.0、500 → **450.0**、598 → 548.0，全部符合促销规则。全量回归 32 passed。验证通过，关闭。""",
+边界三点复测：495 → 495.0、500 → **450.0**、598 → 548.0，全部符合促销规则。全量回归 64 passed。验证通过，关闭。""",
     """**修复验证**
 
 修复位置：`mock_server_fixed.py:114-115, 141-142` —— 用 `REQUEST_CACHE` 记录 `request_id → order_id`，命中直接返回原单；查重与落单放在同一把锁内，避免并发重试穿透。
@@ -66,7 +66,20 @@ MOCK_VERSION=fixed python repro/repro_defects.py 03
 
 > 两次请求返回同一 order_id，库存 10 → 9，退出码 0
 
-全量回归 32 passed，本缺陷对应用例 `test_idempotent_submit` 通过。验证通过，关闭。""",
+全量回归 64 passed，本缺陷对应用例 `test_idempotent_submit` 通过。验证通过，关闭。""",
+    """**修复验证**
+
+修复位置：`mock_server_fixed.py:84-89` —— 登录先把 `username`、`password` 取出判空，再比对密码：`if not username or not password or USERS.get(username) != password: return 401`。
+
+回归命令与结果：
+
+```bash
+MOCK_VERSION=fixed python -m pytest test_order.py::test_login_missing_fields -v
+```
+
+> 4 条（`{}` / 缺密码 / 缺用户名 / 空用户名）全部 401 通过，退出码 0
+
+全量回归 `MOCK_VERSION=fixed pytest`：64 passed。空 body 不再签发 token，也不再抛 `KeyError` 断连。验证通过，关闭。""",
 ]
 
 
@@ -149,8 +162,8 @@ kbd{{background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:2px;border-
 <body>
 <div class="wrap">
   <header>
-    <h1>3 个 Issue，走完整个缺陷生命周期</h1>
-    <p>仓库 chen-011/api-auto-test · 缺陷正文已按 8 字段写好，点按钮 → GitHub 页面打开 → <kbd>Ctrl</kbd>+<kbd>V</kbd> → 提交</p>
+    <h1>4 个 Issue，走完整个缺陷生命周期</h1>
+    <p>仓库 chen-011/api-auto-test · 缺陷正文已按 8 字段写好，点按钮 → GitHub 页面打开 → <kbd>Ctrl</kbd>+<kbd>V</kbd> → 提交（#1~#4 现已全部 Closed）</p>
   </header>
 
   <div class="flow">
@@ -254,7 +267,7 @@ try {{
 </html>
 """
 
-targets = [pathlib.Path.home() / "Desktop" / OUT_NAME, ROOT / "docs" / OUT_NAME]
+targets = [pathlib.Path("D:/D桌面") / OUT_NAME, ROOT / "docs" / OUT_NAME]
 for t in targets:
     t.parent.mkdir(parents=True, exist_ok=True)
     t.write_text(doc, encoding="utf-8")

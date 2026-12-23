@@ -81,11 +81,12 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/login":
             data = self._body()
-            if USERS.get(data.get("username")) != data.get("password"):
+            username, password = data.get("username"), data.get("password")
+            if not username or not password or USERS.get(username) != password:
                 return self._send(401, {"code": 40101, "msg": "用户名或密码错误"})
             token = uuid.uuid4().hex
-            TOKENS[token] = data["username"]
-            return self._send(200, {"code": 0, "data": {"token": token, "username": data["username"]}})
+            TOKENS[token] = username
+            return self._send(200, {"code": 0, "data": {"token": token, "username": username}})
         if path == "/api/orders":
             return self._create_order()
         if path == "/api/admin/reset":
@@ -114,10 +115,12 @@ class Handler(BaseHTTPRequestHandler):
         if request_id and request_id in REQUEST_CACHE:
             return self._send(200, {"code": 0, "data": ORDERS[REQUEST_CACHE[request_id]]})
 
-        time.sleep(0.01)
-
         if product["stock"] < quantity:
             return self._send(400, {"code": 40002, "msg": "库存不足"})
+
+        # 【实验版】不加锁，且把 50ms 耗时窗口留在「查库存」与「扣库存」之间——
+        # 修复版靠锁让这段窗口失效，这里锁被删掉，窗口重新暴露
+        time.sleep(0.05)
 
         product["stock"] -= quantity
 

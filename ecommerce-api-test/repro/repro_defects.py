@@ -5,7 +5,8 @@
     python repro/repro_defects.py 01      # 复现缺陷1：并发超卖
     python repro/repro_defects.py 02      # 复现缺陷2：满减边界差一错误
     python repro/repro_defects.py 03      # 复现缺陷3：幂等缺失
-    python repro/repro_defects.py all     # 三个一起跑
+    python repro/repro_defects.py 04      # 复现缺陷4：登录空请求体绕过
+    python repro/repro_defects.py all     # 四个一起跑
 
 验证修复效果（打完补丁后，用同一套脚本回归）：
     MOCK_VERSION=fixed python repro/repro_defects.py all
@@ -132,14 +133,30 @@ def bug03_idempotent():
     return ok
 
 
-CASES = {"01": bug01_oversell, "02": bug02_threshold, "03": bug03_idempotent}
+def bug04_empty_login():
+    """缺陷4：登录空 body（{}）时 username/password 都是 None，None != None 为假 → 被绕过签发 token"""
+    reset()
+    try:
+        r = requests.post(f"{BASE_URL}/api/login", json={}, timeout=5)
+        code, body = r.status_code, r.text[:120]
+    except requests.exceptions.RequestException as e:   # 修复前修复版会 KeyError 断连
+        code, body = "连接异常", type(e).__name__
+    print("[场景] POST /api/login，请求体为空 JSON {}")
+    print("[期望] 401 + code 40101「用户名或密码错误」，不签发 token")
+    print(f"[实际] HTTP {code}，响应 {body}")
+    ok = code == 401
+    print(f"[结论] {'符合预期' if ok else '缺陷复现：空请求体也能登录（应 401）'}")
+    return ok
+
+
+CASES = {"01": bug01_oversell, "02": bug02_threshold, "03": bug03_idempotent, "04": bug04_empty_login}
 
 
 def main():
     arg = (sys.argv[1] if len(sys.argv) > 1 else "all").lower()
     todo = CASES if arg == "all" else ({arg: CASES[arg]} if arg in CASES else None)
     if not todo:
-        print(f"用法：python {sys.argv[0]} [01|02|03|all]")
+        print(f"用法：python {sys.argv[0]} [01|02|03|04|all]")
         raise SystemExit(2)
 
     print(f"=== 被测版本：{VERSION_NAME} ===\n")
